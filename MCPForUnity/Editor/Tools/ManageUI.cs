@@ -1,3 +1,21 @@
+#if !UNITY_2021_3_OR_NEWER
+using MCPForUnity.Editor.Helpers;
+using Newtonsoft.Json.Linq;
+
+namespace MCPForUnity.Editor.Tools
+{
+    // Runtime UI Toolkit (UIDocument / PanelSettings) and the UXML/USS authoring this tool relies on
+    // are not available before Unity 2021.3, so the tool stays registered but reports that.
+    [McpForUnityTool("manage_ui", AutoRegister = false, Group = "ui")]
+    public static class ManageUI
+    {
+        public static object HandleCommand(JObject @params)
+        {
+            return new ErrorResponse("manage_ui requires Unity 2021.3 or newer (UI Toolkit runtime support).");
+        }
+    }
+}
+#else
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -1919,3 +1937,4 @@ namespace MCPForUnity.Editor.Tools
         }
     }
 }
+#endif

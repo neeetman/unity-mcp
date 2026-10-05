@@ -7,6 +7,9 @@ using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEditor.SceneManagement;
+#if !UNITY_2021_2_OR_NEWER
+using UnityEditor.Experimental.SceneManagement;
+#endif
 using UnityEngine;
 
 namespace MCPForUnity.Editor.Services
@@ -18,7 +21,7 @@ namespace MCPForUnity.Editor.Services
     [InitializeOnLoad]
     internal static class EditorStateCache
     {
-        private static readonly object LockObj = new();
+        private static readonly object LockObj = new object();
         private static long _sequence;
         private static long _observedUnixMs;
 

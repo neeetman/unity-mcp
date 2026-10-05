@@ -1,4 +1,5 @@
 using System;
+using MCPForUnity.Editor.Helpers;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine.Networking;
@@ -63,7 +64,7 @@ namespace MCPForUnity.Editor.Services.AssetGen.Http
                         Status = (int)request.responseCode,
                         Body = request.downloadHandler?.data,
                         Text = request.downloadHandler?.text,
-                        IsSuccess = request.result == UnityWebRequest.Result.Success,
+                        IsSuccess = UnityWebRequestCompat.IsSuccess(request),
                         RetryAfterSeconds = int.TryParse(request.GetResponseHeader("Retry-After"), out int retryAfter) ? (int?)retryAfter : null
                     };
                     tcs.TrySetResult(result);

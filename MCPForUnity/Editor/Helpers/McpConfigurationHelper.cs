@@ -37,7 +37,7 @@ namespace MCPForUnity.Editor.Helpers
             }
             catch { }
 
-            JsonSerializerSettings jsonSettings = new() { Formatting = Formatting.Indented };
+            JsonSerializerSettings jsonSettings = new JsonSerializerSettings { Formatting = Formatting.Indented };
 
             // Read existing config if it exists
             string existingJson = "{}";
@@ -54,7 +54,7 @@ namespace MCPForUnity.Editor.Helpers
             }
 
             // Parse the existing JSON while preserving all properties
-            dynamic existingConfig;
+            JToken existingConfig;
             try
             {
                 if (string.IsNullOrWhiteSpace(existingJson))
@@ -63,7 +63,7 @@ namespace MCPForUnity.Editor.Helpers
                 }
                 else
                 {
-                    existingConfig = JsonConvert.DeserializeObject(existingJson) ?? new JObject();
+                    existingConfig = (JsonConvert.DeserializeObject(existingJson) as JToken) ?? new JObject();
                 }
             }
             catch
@@ -84,13 +84,13 @@ namespace MCPForUnity.Editor.Helpers
             {
                 if (isVSCode)
                 {
-                    existingCommand = existingConfig?.servers?.unityMCP?.command?.ToString();
-                    existingArgs = existingConfig?.servers?.unityMCP?.args?.ToObject<string[]>();
+                    existingCommand = existingConfig?["servers"]?["unityMCP"]?["command"]?.ToString();
+                    existingArgs = existingConfig?["servers"]?["unityMCP"]?["args"]?.ToObject<string[]>();
                 }
                 else
                 {
-                    existingCommand = existingConfig?.mcpServers?.unityMCP?.command?.ToString();
-                    existingArgs = existingConfig?.mcpServers?.unityMCP?.args?.ToObject<string[]>();
+                    existingCommand = existingConfig?["mcpServers"]?["unityMCP"]?["command"]?.ToString();
+                    existingArgs = existingConfig?["mcpServers"]?["unityMCP"]?["args"]?.ToObject<string[]>();
                 }
             }
             catch { }

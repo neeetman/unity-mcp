@@ -90,7 +90,7 @@ namespace MCPForUnity.Editor.Tools
                 var impl = backendLower == "il2cpp"
                     ? ScriptingImplementation.IL2CPP
                     : ScriptingImplementation.Mono2x;
-                PlayerSettings.SetScriptingBackend(namedTarget, impl);
+                UnityPlayerSettingsCompat.SetScriptingBackend(namedTarget, impl);
             }
 
 #if UNITY_6000_0_OR_NEWER
@@ -210,12 +210,17 @@ namespace MCPForUnity.Editor.Tools
             if (string.IsNullOrEmpty(targetName))
             {
                 // Read current platform
+#if UNITY_2021_2_OR_NEWER
+                string currentSubtarget = EditorUserBuildSettings.standaloneBuildSubtarget.ToString();
+#else
+                string currentSubtarget = "Player";
+#endif
                 return new SuccessResponse("Current platform.", new
                 {
                     target = EditorUserBuildSettings.activeBuildTarget.ToString(),
                     target_group = BuildTargetMapping.GetTargetGroup(
                         EditorUserBuildSettings.activeBuildTarget).ToString(),
-                    subtarget = EditorUserBuildSettings.standaloneBuildSubtarget.ToString()
+                    subtarget = currentSubtarget
                 });
             }
 
@@ -240,11 +245,13 @@ namespace MCPForUnity.Editor.Tools
             string subtargetStr = p.Get("subtarget");
             if (!string.IsNullOrEmpty(subtargetStr))
             {
+#if UNITY_2021_2_OR_NEWER
                 string subtargetLower = subtargetStr.ToLowerInvariant();
                 if (subtargetLower == "server")
                     EditorUserBuildSettings.standaloneBuildSubtarget = StandaloneBuildSubtarget.Server;
                 else if (subtargetLower == "player")
                     EditorUserBuildSettings.standaloneBuildSubtarget = StandaloneBuildSubtarget.Player;
+#endif
             }
 
             // SwitchActiveBuildTarget is synchronous — blocks until reimport completes
@@ -477,7 +484,7 @@ namespace MCPForUnity.Editor.Tools
                     if (EditorUserBuildSettings.activeBuildTarget != child.Target)
                         EditorUserBuildSettings.SwitchActiveBuildTarget(group, child.Target);
 
-                    int subtarget = (int)StandaloneBuildSubtarget.Player;
+                    int subtarget = BuildTargetMapping.ResolveSubtarget(null);
                     var options = BuildRunner.CreateBuildOptions(
                         child.Target, child.OutputPath, null, buildOpts, subtarget);
                     BuildRunner.ScheduleBuild(child, options);

@@ -92,14 +92,43 @@ namespace MCPForUnity.Editor.Security
             byte[] master = LoadOrCreate(Path.Combine(_dir, "secret.bin"), 32);
             byte[] salt = LoadOrCreate(Path.Combine(_dir, "salt.bin"), 16);
             string password = Convert.ToBase64String(master) + "|" + MachineId();
-            using (var kdf = new Rfc2898DeriveBytes(password, salt, Iterations, HashAlgorithmName.SHA256))
+            byte[] material = Pbkdf2Sha256(Encoding.UTF8.GetBytes(password), salt, Iterations, 64);
+            encKey = new byte[32];
+            macKey = new byte[32];
+            Buffer.BlockCopy(material, 0, encKey, 0, 32);
+            Buffer.BlockCopy(material, 32, macKey, 0, 32);
+        }
+
+        // PBKDF2-HMAC-SHA256 (RFC 2898); Rfc2898DeriveBytes only accepts a hash algorithm on newer runtimes.
+        private static byte[] Pbkdf2Sha256(byte[] password, byte[] salt, int iterations, int length)
+        {
+            var result = new byte[length];
+            using (var hmac = new HMACSHA256(password))
             {
-                byte[] material = kdf.GetBytes(64);
-                encKey = new byte[32];
-                macKey = new byte[32];
-                Buffer.BlockCopy(material, 0, encKey, 0, 32);
-                Buffer.BlockCopy(material, 32, macKey, 0, 32);
+                var block = new byte[salt.Length + 4];
+                Buffer.BlockCopy(salt, 0, block, 0, salt.Length);
+                int offset = 0;
+                for (int blockIndex = 1; offset < length; blockIndex++)
+                {
+                    block[salt.Length] = (byte)(blockIndex >> 24);
+                    block[salt.Length + 1] = (byte)(blockIndex >> 16);
+                    block[salt.Length + 2] = (byte)(blockIndex >> 8);
+                    block[salt.Length + 3] = (byte)blockIndex;
+
+                    byte[] u = hmac.ComputeHash(block);
+                    byte[] t = (byte[])u.Clone();
+                    for (int i = 1; i < iterations; i++)
+                    {
+                        u = hmac.ComputeHash(u);
+                        for (int j = 0; j < t.Length; j++) t[j] ^= u[j];
+                    }
+
+                    int count = Math.Min(t.Length, length - offset);
+                    Buffer.BlockCopy(t, 0, result, offset, count);
+                    offset += count;
+                }
             }
+            return result;
         }
 
         private byte[] Encrypt(byte[] plaintext)
@@ -210,8 +239,7 @@ namespace MCPForUnity.Editor.Security
                     RedirectStandardError = true,
                     RedirectStandardOutput = true,
                 };
-                psi.ArgumentList.Add(mode);
-                psi.ArgumentList.Add(path);
+                psi.Arguments = SecureKeyStoreConstants.JoinArguments(mode, path);
                 using (var p = System.Diagnostics.Process.Start(psi)) p?.WaitForExit(2000);
             }
             catch { /* hardening is best-effort */ }

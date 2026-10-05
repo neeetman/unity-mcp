@@ -2,6 +2,9 @@ using System;
 using MCPForUnity.Editor.Helpers;
 using Newtonsoft.Json.Linq;
 using UnityEditor.SceneManagement;
+#if !UNITY_2021_2_OR_NEWER
+using UnityEditor.Experimental.SceneManagement;
+#endif
 
 namespace MCPForUnity.Editor.Resources.Editor
 {
@@ -28,9 +31,9 @@ namespace MCPForUnity.Editor.Resources.Editor
                 return new SuccessResponse("Retrieved prefab stage info.", new
                 {
                     isOpen = true,
-                    assetPath = stage.assetPath,
+                    assetPath = UnityPrefabStageCompat.GetAssetPath(stage),
                     prefabRootName = root != null ? root.name : null,
-                    mode = stage.mode.ToString(),
+                    mode = UnityPrefabStageCompat.GetModeName(stage),
                     isDirty = stage.scene.isDirty,
                 });
             }

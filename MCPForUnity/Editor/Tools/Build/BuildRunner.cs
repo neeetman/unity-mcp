@@ -71,7 +71,9 @@ namespace MCPForUnity.Editor.Tools.Build
                 || target == BuildTarget.StandaloneOSX
                 || target == BuildTarget.StandaloneLinux64)
             {
+#if UNITY_2021_2_OR_NEWER
                 options.subtarget = subtarget;
+#endif
             }
 
             return options;
@@ -89,12 +91,16 @@ namespace MCPForUnity.Editor.Tools.Build
             {
                 switch (name.ToLowerInvariant())
                 {
+#if UNITY_2021_2_OR_NEWER
                     case "clean_build": opts |= BuildOptions.CleanBuildCache; break;
+#endif
                     case "auto_run": opts |= BuildOptions.AutoRunPlayer; break;
                     case "deep_profiling": opts |= BuildOptions.EnableDeepProfilingSupport; break;
                     case "compress_lz4": opts |= BuildOptions.CompressWithLz4; break;
                     case "strict_mode": opts |= BuildOptions.StrictMode; break;
+#if UNITY_2021_1_OR_NEWER
                     case "detailed_report": opts |= BuildOptions.DetailedBuildReport; break;
+#endif
                     case "allow_debugging": opts |= BuildOptions.AllowDebugging; break;
                     case "connect_profiler": opts |= BuildOptions.ConnectWithProfiler; break;
                     case "scripts_only": opts |= BuildOptions.BuildScriptsOnly; break;

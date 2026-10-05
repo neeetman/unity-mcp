@@ -1,5 +1,12 @@
+// System.CodeDom / Microsoft.CSharp only exist in the .NET Framework API surface. Editor assemblies use it from 2021.2 on;
+// before that it depends on the project's API Compatibility Level (.NET Standard 2.0 has no CodeDom).
+#if UNITY_2021_2_OR_NEWER || !NET_STANDARD_2_0
+#define MCP_HAS_CODEDOM
+#endif
 using System;
+#if MCP_HAS_CODEDOM
 using System.CodeDom.Compiler;
+#endif
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,7 +14,9 @@ using System.Reflection;
 using System.Text;
 using MCPForUnity.Editor.Helpers;
 using MCPForUnity.Runtime.Helpers;
+#if MCP_HAS_CODEDOM
 using Microsoft.CSharp;
+#endif
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -145,7 +154,7 @@ namespace MCPForUnity.Editor.Tools
         private static object HandleGetHistory(JObject @params)
         {
             int limit = @params["limit"]?.Value<int>() ?? 10;
-            limit = Math.Clamp(limit, 1, MaxHistoryEntries);
+            limit = Math.Min(Math.Max(limit, 1), MaxHistoryEntries);
 
             if (_history.Count == 0)
                 return new SuccessResponse("No execution history.", new { total = 0, entries = new object[0] });
@@ -304,7 +313,39 @@ namespace MCPForUnity.Editor.Tools
 
         private static Assembly CodeDomCompile(string source, string[] assemblyPaths, out List<string> errors)
         {
+            var compiled = CodeDomCompileOnce(source, assemblyPaths, out errors);
+            if (compiled != null)
+                return compiled;
+
+            // The mcs that ships with older Unity Mono (2019.x) cannot read the metadata of newer assemblies
+            // (e.g. netstandard2.0 builds of Newtonsoft.Json) and rejects the whole compile. Drop the
+            // references it names and retry once so scripts that don't need them still run.
+            const string marker = "does not contain valid metadata";
+            var unreadable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var error in errors)
+            {
+                if (error.IndexOf(marker, StringComparison.Ordinal) < 0)
+                    continue;
+                int start = error.IndexOf('`');
+                int end = start < 0 ? -1 : error.IndexOf('\'', start + 1);
+                if (start >= 0 && end > start)
+                    unreadable.Add(error.Substring(start + 1, end - start - 1));
+            }
+            if (unreadable.Count == 0)
+                return null;
+
+            var remaining = assemblyPaths.Where(p => !unreadable.Contains(p)).ToArray();
+            return CodeDomCompileOnce(source, remaining, out errors);
+        }
+
+        private static Assembly CodeDomCompileOnce(string source, string[] assemblyPaths, out List<string> errors)
+        {
             errors = new List<string>();
+#if !MCP_HAS_CODEDOM
+            errors.Add("The CodeDom compiler is not available with the .NET Standard 2.0 API Compatibility Level. "
+                + "Switch Player Settings > Api Compatibility Level to .NET 4.x, or install Roslyn.");
+            return null;
+#else
 
             // CodeDom needs the netstandard-aware filtered paths
             var filtered = FilterAssemblyPathsForCodeDom(assemblyPaths);
@@ -387,6 +428,7 @@ namespace MCPForUnity.Editor.Tools
                 try { if (File.Exists(responseFilePath)) File.Delete(responseFilePath); }
                 catch { /* best effort */ }
             }
+#endif
         }
 
         // CSharpCodeProvider can't resolve type-forwarding, so when netstandard.dll is loaded

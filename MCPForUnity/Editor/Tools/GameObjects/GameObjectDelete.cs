@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using MCPForUnity.Editor.Helpers;
 using Newtonsoft.Json.Linq;
@@ -20,6 +19,7 @@ namespace MCPForUnity.Editor.Tools.GameObjects
             }
 
             List<object> deletedObjects = new List<object>();
+            string firstDeletedName = null;
             foreach (var targetGo in targets)
             {
                 if (targetGo != null)
@@ -30,6 +30,7 @@ namespace MCPForUnity.Editor.Tools.GameObjects
                     // so we use Object.DestroyImmediate. This means delete isn't undoable.
                     // TODO: Investigate Undo.DestroyObjectImmediate behavior in Unity 2022+
                     Object.DestroyImmediate(targetGo);
+                    if (firstDeletedName == null) firstDeletedName = goName;
                     deletedObjects.Add(new { name = goName, instanceID = goId });
                 }
             }
@@ -38,7 +39,7 @@ namespace MCPForUnity.Editor.Tools.GameObjects
             {
                 string message =
                     targets.Count == 1
-                        ? $"GameObject '{((dynamic)deletedObjects[0]).name}' deleted successfully."
+                        ? $"GameObject '{firstDeletedName}' deleted successfully."
                         : $"{deletedObjects.Count} GameObjects deleted successfully.";
                 return new SuccessResponse(message, deletedObjects);
             }

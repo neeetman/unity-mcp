@@ -66,14 +66,26 @@ namespace MCPForUnity.Editor.Windows.Components.Validation
 
         private void UpdateValidationDescription()
         {
-            validationDescription.text = currentValidationLevel switch
+            string description;
+            switch (currentValidationLevel)
             {
-                ValidationLevel.Basic => "Basic: Validates syntax only. Fast compilation checks.",
-                ValidationLevel.Standard => "Standard (Recommended): Checks syntax + common errors. Balanced speed and coverage.",
-                ValidationLevel.Comprehensive => "Comprehensive: Detailed validation including code quality. Slower but thorough.",
-                ValidationLevel.Strict => "Strict: Maximum validation + warnings as errors. Slowest but catches all issues.",
-                _ => "Unknown validation level"
-            };
+                case ValidationLevel.Basic:
+                    description = "Basic: Validates syntax only. Fast compilation checks.";
+                    break;
+                case ValidationLevel.Standard:
+                    description = "Standard (Recommended): Checks syntax + common errors. Balanced speed and coverage.";
+                    break;
+                case ValidationLevel.Comprehensive:
+                    description = "Comprehensive: Detailed validation including code quality. Slower but thorough.";
+                    break;
+                case ValidationLevel.Strict:
+                    description = "Strict: Maximum validation + warnings as errors. Slowest but catches all issues.";
+                    break;
+                default:
+                    description = "Unknown validation level";
+                    break;
+            }
+            validationDescription.text = description;
         }
     }
 }

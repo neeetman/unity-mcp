@@ -1,6 +1,6 @@
 using System;
 using UnityEditor;
-using UnityEditor.Build;
+using MCPForUnity.Editor.Helpers;
 
 namespace MCPForUnity.Editor.Tools.Build
 {
@@ -63,12 +63,12 @@ namespace MCPForUnity.Editor.Tools.Build
             }
         }
 
-        public static NamedBuildTarget GetNamedBuildTarget(BuildTarget target)
+        public static NamedBuildTargetCompat GetNamedBuildTarget(BuildTarget target)
         {
-            return NamedBuildTarget.FromBuildTargetGroup(GetTargetGroup(target));
+            return NamedBuildTargetCompat.FromBuildTargetGroup(GetTargetGroup(target));
         }
 
-        public static string TryResolveNamedBuildTarget(string name, out NamedBuildTarget namedTarget)
+        public static string TryResolveNamedBuildTarget(string name, out NamedBuildTargetCompat namedTarget)
         {
             if (!TryResolveBuildTarget(name, out var buildTarget))
             {
@@ -85,7 +85,7 @@ namespace MCPForUnity.Editor.Tools.Build
                     : $"Build target group could not be resolved for target '{buildTarget}'.";
             }
 
-            namedTarget = NamedBuildTarget.FromBuildTargetGroup(targetGroup);
+            namedTarget = NamedBuildTargetCompat.FromBuildTargetGroup(targetGroup);
             return null;
         }
 
@@ -152,14 +152,18 @@ namespace MCPForUnity.Editor.Tools.Build
             }
         }
 
+        // Values of UnityEditor.StandaloneBuildSubtarget (2021.2+); the enum does not exist in older editors.
+        private const int SubtargetPlayer = 0;
+        private const int SubtargetServer = 1;
+
         public static int ResolveSubtarget(string subtarget)
         {
             if (string.IsNullOrEmpty(subtarget))
-                return (int)StandaloneBuildSubtarget.Player;
+                return SubtargetPlayer;
             string lower = subtarget.ToLowerInvariant();
             if (lower == "server")
-                return (int)StandaloneBuildSubtarget.Server;
-            return (int)StandaloneBuildSubtarget.Player;
+                return SubtargetServer;
+            return SubtargetPlayer;
         }
     }
 }

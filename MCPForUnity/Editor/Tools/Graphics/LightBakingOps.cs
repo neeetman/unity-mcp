@@ -133,6 +133,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
         // === bake_get_settings ===
         internal static object GetSettings(JObject @params)
         {
+#if UNITY_2020_1_OR_NEWER
             var settings = EnsureLightingSettings();
             if (settings == null)
                 return new ErrorResponse(
@@ -165,12 +166,16 @@ namespace MCPForUnity.Editor.Tools.Graphics
                 message = $"Lighting settings: {settings.lightmapper}, resolution {settings.lightmapResolution}.",
                 data
             };
+#else
+            return new ErrorResponse(LightingSettingsUnsupportedMessage);
+#endif
         }
 
         // === bake_set_settings ===
         // Params: settings (dict of property name -> value)
         internal static object SetSettings(JObject @params)
         {
+#if UNITY_2020_1_OR_NEWER
             var p = new ToolParams(@params);
             var settingsToken = p.GetRaw("settings") as JObject;
             if (settingsToken == null || !settingsToken.HasValues)
@@ -220,6 +225,9 @@ namespace MCPForUnity.Editor.Tools.Graphics
                 message = msg,
                 data = new { changed, failed }
             };
+#else
+            return new ErrorResponse(LightingSettingsUnsupportedMessage);
+#endif
         }
 
         // === bake_create_light_probe_group ===
@@ -390,6 +398,12 @@ namespace MCPForUnity.Editor.Tools.Graphics
             };
         }
 
+#if !UNITY_2020_1_OR_NEWER
+        private const string LightingSettingsUnsupportedMessage =
+            "Lighting settings need the LightingSettings asset type, which requires Unity 2020.1 or newer.";
+#endif
+
+#if UNITY_2020_1_OR_NEWER
         // --- Helper: Ensure a LightingSettings asset exists ---
         private static LightingSettings EnsureLightingSettings()
         {
@@ -409,6 +423,8 @@ namespace MCPForUnity.Editor.Tools.Graphics
             catch { return null; }
         }
 
+#endif
+
         // --- Helper: Find a GameObject by name or instanceID ---
         private static GameObject FindGameObject(string target)
         {
@@ -424,6 +440,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             return GameObject.Find(target);
         }
 
+#if UNITY_2020_1_OR_NEWER
         // --- Helper: Read bounceCount with version fallback ---
         private static void ReadBounceCount(LightingSettings settings, Dictionary<string, object> data)
         {
@@ -559,6 +576,8 @@ namespace MCPForUnity.Editor.Tools.Graphics
 
             return false;
         }
+
+#endif
 
         // --- Helper: Parse enum from JToken (string name or int value) ---
         private static bool TryParseEnum<T>(JToken value, out T result) where T : struct, Enum

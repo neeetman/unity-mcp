@@ -1,4 +1,5 @@
 using System;
+using MCPForUnity.Editor.Helpers;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
@@ -95,7 +96,7 @@ namespace MCPForUnity.Editor.Setup
                         while (!request.isDone)
                             System.Threading.Thread.Sleep(50);
 
-                        if (request.result != UnityWebRequest.Result.Success)
+                        if (!UnityWebRequestCompat.IsSuccess(request))
                             throw new Exception($"Failed to download {packageId}: {request.error}");
 
                         byte[] nupkgBytes = request.downloadHandler.data;

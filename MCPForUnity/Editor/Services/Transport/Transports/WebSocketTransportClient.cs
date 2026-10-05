@@ -1,5 +1,4 @@
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.WebSockets;
@@ -45,7 +44,7 @@ namespace MCPForUnity.Editor.Services.Transport.Transports
         private CancellationTokenSource _connectionCts;
         private Task _receiveTask;
         private Task _keepAliveTask;
-        private readonly SemaphoreSlim _sendLock = new(1, 1);
+        private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
 
         private Uri _endpointUri;
         private string _sessionId;
@@ -211,10 +210,12 @@ namespace MCPForUnity.Editor.Services.Transport.Transports
 
             try
             {
-                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(_lifecycleCts.Token);
-                timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
-                await SendPongAsync(timeoutCts.Token).ConfigureAwait(false);
-                return true;
+                using (var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(_lifecycleCts.Token))
+                {
+                    timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
+                    await SendPongAsync(timeoutCts.Token).ConfigureAwait(false);
+                    return true;
+                }
             }
             catch (Exception ex)
             {
@@ -415,9 +416,14 @@ namespace MCPForUnity.Editor.Services.Transport.Transports
                 return null;
             }
 
+#if UNITY_2021_2_OR_NEWER
             byte[] rentedBuffer = System.Buffers.ArrayPool<byte>.Shared.Rent(8192);
+#else
+            // System.Buffers is not part of .NET Standard 2.0 (Unity 2019.4 / 2020.x / 2021.1).
+            byte[] rentedBuffer = new byte[8192];
+#endif
             var buffer = new ArraySegment<byte>(rentedBuffer);
-            using var ms = new MemoryStream(8192);
+            var ms = new MemoryStream(8192);
 
             try
             {
@@ -433,7 +439,7 @@ namespace MCPForUnity.Editor.Services.Transport.Transports
 
                     if (result.Count > 0)
                     {
-                        ms.Write(buffer.Array!, buffer.Offset, result.Count);
+                        ms.Write(buffer.Array, buffer.Offset, result.Count);
                     }
 
                     if (result.EndOfMessage)
@@ -451,7 +457,10 @@ namespace MCPForUnity.Editor.Services.Transport.Transports
             }
             finally
             {
+#if UNITY_2021_2_OR_NEWER
                 System.Buffers.ArrayPool<byte>.Shared.Return(rentedBuffer);
+#endif
+                ms.Dispose();
             }
         }
 
@@ -619,9 +628,11 @@ namespace MCPForUnity.Editor.Services.Transport.Transports
             string responseJson;
             try
             {
-                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(token);
-                timeoutCts.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, timeoutSeconds)));
-                responseJson = await TransportCommandDispatcher.ExecuteCommandJsonAsync(commandEnvelope.ToString(Formatting.None), timeoutCts.Token).ConfigureAwait(false);
+                using (var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(token))
+                {
+                    timeoutCts.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, timeoutSeconds)));
+                    responseJson = await TransportCommandDispatcher.ExecuteCommandJsonAsync(commandEnvelope.ToString(Formatting.None), timeoutCts.Token).ConfigureAwait(false);
+                }
             }
             catch (OperationCanceledException)
             {

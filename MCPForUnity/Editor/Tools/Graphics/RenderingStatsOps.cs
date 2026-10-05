@@ -36,15 +36,23 @@ namespace MCPForUnity.Editor.Tools.Graphics
             ("Visible Skinned Meshes Count", "visible_skinned_meshes"),
         };
 
+#if !UNITY_2020_2_OR_NEWER
+        private const string ProfilerRecorderUnsupportedMessage =
+            "Rendering counters need ProfilerRecorder, which requires Unity 2020.2 or newer.";
+#endif
+
         // === stats_get ===
         internal static object GetStats(JObject @params)
         {
+#if UNITY_2020_2_OR_NEWER
             var stats = new Dictionary<string, object>();
 
             foreach (var (counterName, jsonKey) in COUNTER_MAP)
             {
-                using var recorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, counterName);
-                stats[jsonKey] = recorder.Valid ? recorder.CurrentValue : 0;
+                using (var recorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, counterName))
+                {
+                    stats[jsonKey] = recorder.Valid ? recorder.CurrentValue : 0;
+                }
             }
 
             return new
@@ -53,11 +61,15 @@ namespace MCPForUnity.Editor.Tools.Graphics
                 message = "Rendering stats captured.",
                 data = stats
             };
+#else
+            return new ErrorResponse(ProfilerRecorderUnsupportedMessage);
+#endif
         }
 
         // === stats_list_counters ===
         internal static object ListCounters(JObject @params)
         {
+#if UNITY_2020_2_OR_NEWER
             var p = new ToolParams(@params);
             string categoryName = p.Get("category");
 
@@ -87,6 +99,9 @@ namespace MCPForUnity.Editor.Tools.Graphics
                 message = $"Found {counters.Count} counters in category '{category.Name}'.",
                 data = new { counters }
             };
+#else
+            return new ErrorResponse(ProfilerRecorderUnsupportedMessage);
+#endif
         }
 
         // === stats_set_scene_debug_mode ===
@@ -143,6 +158,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             };
         }
 
+#if UNITY_2020_2_OR_NEWER
         // --- Helper: Try to resolve a ProfilerCategory by name ---
         private static ProfilerCategory TryResolveCategory(string name)
         {
@@ -167,5 +183,6 @@ namespace MCPForUnity.Editor.Tools.Graphics
                 default: return ProfilerCategory.Render;
             }
         }
+#endif
     }
 }

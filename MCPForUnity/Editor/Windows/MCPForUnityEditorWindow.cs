@@ -49,7 +49,7 @@ namespace MCPForUnity.Editor.Windows
         private VisualElement resourcesPanel;
         private VisualElement assetGenPanel;
 
-        private static readonly HashSet<MCPForUnityEditorWindow> OpenWindows = new();
+        private static readonly HashSet<MCPForUnityEditorWindow> OpenWindows = new HashSet<MCPForUnityEditorWindow>();
         private bool guiCreated = false;
         private bool toolsLoaded = false;
         private bool resourcesLoaded = false;
@@ -266,7 +266,7 @@ namespace MCPForUnity.Editor.Windows
             );
             if (connectionTree != null)
             {
-                var connectionRoot = connectionTree.Instantiate();
+                var connectionRoot = connectionTree.CloneTree();
                 clientsContainer.Add(connectionRoot);
                 connectionSection = new McpConnectionSection(connectionRoot);
                 connectionSection.OnManualConfigUpdateRequested += () =>
@@ -281,7 +281,7 @@ namespace MCPForUnity.Editor.Windows
             );
             if (clientConfigTree != null)
             {
-                var clientConfigRoot = clientConfigTree.Instantiate();
+                var clientConfigRoot = clientConfigTree.CloneTree();
                 clientsContainer.Add(clientConfigRoot);
                 clientConfigSection = new McpClientConfigSection(clientConfigRoot);
 
@@ -305,7 +305,7 @@ namespace MCPForUnity.Editor.Windows
             );
             if (advancedTree != null)
             {
-                var advancedRoot = advancedTree.Instantiate();
+                var advancedRoot = advancedTree.CloneTree();
                 advancedContainer.Add(advancedRoot);
                 advancedSection = new McpAdvancedSection(advancedRoot);
 
@@ -338,7 +338,7 @@ namespace MCPForUnity.Editor.Windows
             );
             if (validationTree != null)
             {
-                var validationRoot = validationTree.Instantiate();
+                var validationRoot = validationTree.CloneTree();
                 advancedContainer.Add(validationRoot);
                 new McpValidationSection(validationRoot);
             }
@@ -349,7 +349,7 @@ namespace MCPForUnity.Editor.Windows
             );
             if (toolsTree != null)
             {
-                var toolsRoot = toolsTree.Instantiate();
+                var toolsRoot = toolsTree.CloneTree();
                 toolsContainer.Add(toolsRoot);
                 toolsSection = new McpToolsSection(toolsRoot);
 
@@ -369,7 +369,7 @@ namespace MCPForUnity.Editor.Windows
             );
             if (resourcesTree != null)
             {
-                var resourcesRoot = resourcesTree.Instantiate();
+                var resourcesRoot = resourcesTree.CloneTree();
                 resourcesContainer.Add(resourcesRoot);
                 resourcesSection = new McpResourcesSection(resourcesRoot);
 
@@ -389,7 +389,7 @@ namespace MCPForUnity.Editor.Windows
             );
             if (assetGenTree != null)
             {
-                var assetGenRoot = assetGenTree.Instantiate();
+                var assetGenRoot = assetGenTree.CloneTree();
                 assetGenContainer.Add(assetGenRoot);
                 assetGenSection = new McpAssetGenSection(assetGenRoot);
             }
@@ -1053,18 +1053,67 @@ namespace MCPForUnity.Editor.Windows
 
         private static void BatchUpmAdd(string[] packageIds, Action onComplete = null)
         {
+#if UNITY_2021_1_OR_NEWER
             var request = UnityEditor.PackageManager.Client.AddAndRemove(packageIds, null);
             EditorUtility.DisplayProgressBar("Installing Packages", $"Installing {packageIds.Length} package(s)...", 0.5f);
             PollUpmRequest(request, "install", onComplete);
+#else
+            RunUpmSequence(packageIds, true, "install", onComplete);
+#endif
         }
 
         private static void BatchUpmRemove(string[] packageIds, Action onComplete = null)
         {
+#if UNITY_2021_1_OR_NEWER
             var request = UnityEditor.PackageManager.Client.AddAndRemove(null, packageIds);
             EditorUtility.DisplayProgressBar("Removing Packages", $"Removing {packageIds.Length} package(s)...", 0.5f);
             PollUpmRequest(request, "remove", onComplete);
+#else
+            RunUpmSequence(packageIds, false, "remove", onComplete);
+#endif
         }
 
+#if !UNITY_2021_1_OR_NEWER
+        // Client.AddAndRemove does not exist before Unity 2021.1: add/remove the packages one request at a time.
+        private static void RunUpmSequence(string[] packageIds, bool add, string verb, Action onComplete)
+        {
+            int index = -1;
+            UnityEditor.PackageManager.Requests.Request current = null;
+            EditorApplication.CallbackFunction pollCallback = null;
+
+            Action startNext = () =>
+            {
+                index++;
+                if (index >= packageIds.Length)
+                {
+                    EditorApplication.update -= pollCallback;
+                    EditorUtility.ClearProgressBar();
+                    onComplete?.Invoke();
+                    return;
+                }
+                EditorUtility.DisplayProgressBar(add ? "Installing Packages" : "Removing Packages",
+                    $"{packageIds[index]} ({index + 1}/{packageIds.Length})...", (float)index / packageIds.Length);
+                current = add
+                    ? (UnityEditor.PackageManager.Requests.Request)UnityEditor.PackageManager.Client.Add(packageIds[index])
+                    : UnityEditor.PackageManager.Client.Remove(packageIds[index]);
+            };
+
+            pollCallback = () =>
+            {
+                if (current == null || !current.IsCompleted) return;
+                if (current.Status == UnityEditor.PackageManager.StatusCode.Success)
+                    Debug.Log($"[MCP] Package {verb} succeeded: {packageIds[index]}");
+                else
+                    Debug.LogError($"[MCP] Package {verb} failed for {packageIds[index]}: {current.Error?.message}");
+                startNext();
+            };
+
+            EditorApplication.update += pollCallback;
+            startNext();
+        }
+#endif
+
+#if UNITY_2021_1_OR_NEWER
         private static void PollUpmRequest(UnityEditor.PackageManager.Requests.AddAndRemoveRequest request, string verb, Action onComplete)
         {
             EditorApplication.CallbackFunction pollCallback = null;
@@ -1081,6 +1130,7 @@ namespace MCPForUnity.Editor.Windows
             };
             EditorApplication.update += pollCallback;
         }
+#endif
 
         private static void UninstallRoslyn()
         {

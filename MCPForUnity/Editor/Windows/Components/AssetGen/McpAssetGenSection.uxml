@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
-    <Style src="../Common.uss" />
     <ui:VisualElement name="assetgen-section" class="section">
+        <Style src="../Common.uss" />
         <ui:Label text="AI Asset Generation" class="section-title" />
         <ui:VisualElement class="section-content">
             <ui:Label name="assetgen-help" class="validation-description" text="Enter your own provider API keys. Generation is triggered via MCP tools / CLI, not here. Keys are stored in your OS secure store (Keychain / Credential Manager / libsecret), never in the project." />

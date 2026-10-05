@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEditor.Build;
+using MCPForUnity.Editor.Helpers;
 
 namespace MCPForUnity.Editor.Tools.Build
 {
     public static class BuildSettingsHelper
     {
-        public static object ReadProperty(string property, NamedBuildTarget namedTarget)
+        public static object ReadProperty(string property, NamedBuildTargetCompat namedTarget)
         {
             switch (property.ToLowerInvariant())
             {
@@ -18,22 +18,22 @@ namespace MCPForUnity.Editor.Tools.Build
                 case "version":
                     return new { property, value = PlayerSettings.bundleVersion };
                 case "bundle_id":
-                    return new { property, value = PlayerSettings.GetApplicationIdentifier(namedTarget) };
+                    return new { property, value = UnityPlayerSettingsCompat.GetApplicationIdentifier(namedTarget) };
                 case "scripting_backend":
-                    var backend = PlayerSettings.GetScriptingBackend(namedTarget);
+                    var backend = UnityPlayerSettingsCompat.GetScriptingBackend(namedTarget);
                     return new { property, value = backend == ScriptingImplementation.IL2CPP ? "il2cpp" : "mono" };
                 case "defines":
-                    return new { property, value = PlayerSettings.GetScriptingDefineSymbols(namedTarget) };
+                    return new { property, value = UnityPlayerSettingsCompat.GetScriptingDefineSymbols(namedTarget) };
                 case "architecture":
-                    var arch = PlayerSettings.GetArchitecture(namedTarget);
-                    string archName = arch switch { 0 => "x86_64", 1 => "arm64", 2 => "universal", _ => "unknown" };
+                    var arch = UnityPlayerSettingsCompat.GetArchitecture(namedTarget);
+                    string archName = arch == 0 ? "x86_64" : arch == 1 ? "arm64" : arch == 2 ? "universal" : "unknown";
                     return new { property, value = archName, raw = arch };
                 default:
                     return null;
             }
         }
 
-        public static string WriteProperty(string property, string value, NamedBuildTarget namedTarget)
+        public static string WriteProperty(string property, string value, NamedBuildTargetCompat namedTarget)
         {
             try
             {
@@ -49,7 +49,7 @@ namespace MCPForUnity.Editor.Tools.Build
                         PlayerSettings.bundleVersion = value;
                         return null;
                     case "bundle_id":
-                        PlayerSettings.SetApplicationIdentifier(namedTarget, value);
+                        UnityPlayerSettingsCompat.SetApplicationIdentifier(namedTarget, value);
                         return null;
                     case "scripting_backend":
                         var backendValue = value.ToLowerInvariant();
@@ -58,22 +58,20 @@ namespace MCPForUnity.Editor.Tools.Build
                         var impl = backendValue == "il2cpp"
                             ? ScriptingImplementation.IL2CPP
                             : ScriptingImplementation.Mono2x;
-                        PlayerSettings.SetScriptingBackend(namedTarget, impl);
+                        UnityPlayerSettingsCompat.SetScriptingBackend(namedTarget, impl);
                         return null;
                     case "defines":
-                        PlayerSettings.SetScriptingDefineSymbols(namedTarget, value);
+                        UnityPlayerSettingsCompat.SetScriptingDefineSymbols(namedTarget, value);
                         return null;
                     case "architecture":
-                        int arch = value.ToLowerInvariant() switch
-                        {
-                            "x86_64" or "none" or "default" => 0,
-                            "arm64" => 1,
-                            "universal" => 2,
-                            _ => -1
-                        };
+                        string archKey = value.ToLowerInvariant();
+                        int arch = archKey == "x86_64" || archKey == "none" || archKey == "default" ? 0
+                            : archKey == "arm64" ? 1
+                            : archKey == "universal" ? 2
+                            : -1;
                         if (arch < 0)
                             return $"Unknown architecture '{value}'. Valid: x86_64, arm64, universal";
-                        PlayerSettings.SetArchitecture(namedTarget, arch);
+                        UnityPlayerSettingsCompat.SetArchitecture(namedTarget, arch);
                         return null;
                     default:
                         return $"Unknown property '{property}'. Valid: product_name, company_name, version, bundle_id, scripting_backend, defines, architecture";

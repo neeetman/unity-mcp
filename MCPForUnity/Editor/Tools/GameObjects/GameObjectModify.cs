@@ -1,10 +1,12 @@
-#nullable disable
 using System;
 using System.Linq;
 using MCPForUnity.Editor.Helpers;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+#if !UNITY_2021_2_OR_NEWER
+using UnityEditor.Experimental.SceneManagement;
+#endif
 using UnityEditorInternal;
 using UnityEngine;
 
@@ -44,7 +46,7 @@ namespace MCPForUnity.Editor.Tools.GameObjects
                 if (isRenamingPrefabRoot)
                 {
                     // Rename the prefab asset file to match the new name (avoids Unity dialog)
-                    string assetPath = prefabStageForRename.assetPath;
+                    string assetPath = UnityPrefabStageCompat.GetAssetPath(prefabStageForRename);
                     string directory = System.IO.Path.GetDirectoryName(assetPath);
                     string newAssetPath = AssetPathUtility.NormalizeSeparators(System.IO.Path.Combine(directory, name + ".prefab"));
 

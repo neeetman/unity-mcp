@@ -1,8 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
-    <Style src="../Components/Common.uss" />
-    <Style src="EditorPrefsWindow.uss" />
-    
     <ui:ScrollView name="scroll-view" mode="Vertical">
+        <Style src="../Components/Common.uss" />
+        <Style src="EditorPrefsWindow.uss" />
         <!-- Header -->
         <ui:VisualElement class="header">
             <ui:Label text="EditorPrefs Manager" class="title" />

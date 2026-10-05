@@ -1,3 +1,4 @@
+#if UNITY_2020_2_OR_NEWER
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -153,3 +154,20 @@ namespace MCPForUnity.Editor.Tools.Profiler
         }
     }
 }
+#else
+using System.Threading.Tasks;
+using MCPForUnity.Editor.Helpers;
+using Newtonsoft.Json.Linq;
+
+namespace MCPForUnity.Editor.Tools.Profiler
+{
+    internal static class CounterOps
+    {
+        internal static Task<object> GetCountersAsync(JObject @params)
+        {
+            return Task.FromResult<object>(new ErrorResponse(
+                "Profiler counters need ProfilerRecorder, which requires Unity 2020.2 or newer."));
+        }
+    }
+}
+#endif

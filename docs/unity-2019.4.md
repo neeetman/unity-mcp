@@ -55,4 +55,6 @@ Unity.exe -batchmode -quit -projectPath <proj> -logFile compile.log   # and grep
 
 **Fix:** keep only one copy. Delete the project's `Assets/Plugins/Newtonsoft.Json.dll` (and its `.meta`) and let the package provide it. Check the version first: the package's is Json.NET 13.0.x (assembly version 13.0.0.0), so a project copy of 13.0.x is interchangeable, and other assemblies in the project keep resolving it by name. Then restart the editor (or use *Assets → Reimport* on the package) so Unity rebuilds.
 
+Confirmed on a real large project (about 1600 scripts, .NET Standard 2.0 API level, stdio transport): after removing the duplicate DLL the first editor start did a full 6 s compile with 0 errors and rebuilt `Assembly-CSharp.dll` plus both MCPForUnity assemblies, the bridge connected, and incremental recompiles via `refresh_unity` worked. An MCP client session that was already running when the package was added keeps a closed stdio connection until it is restarted.
+
 The same applies to any other plugin the package pulls in under a name your project already provides as a precompiled DLL; `package.json` only declares `com.unity.nuget.newtonsoft-json` and `com.unity.test-framework`.

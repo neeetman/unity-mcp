@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -678,3 +679,4 @@ namespace MCPForUnity.Editor.Windows.Components.Advanced
         }
     }
 }
+#endif

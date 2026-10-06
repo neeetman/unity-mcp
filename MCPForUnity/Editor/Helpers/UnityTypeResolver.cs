@@ -74,7 +74,7 @@ namespace MCPForUnity.Editor.Helpers
             // Last resort: TypeCache (fast index)
             if (requiredBaseType != null)
             {
-                var tc = TypeCache.GetTypesDerivedFrom(requiredBaseType)
+                var tc = UnityTypeCacheCompat.GetTypesDerivedFrom(requiredBaseType)
                                   .Where(t => NamesMatch(t, typeName));
                 candidates = DisambiguateByIdentity(PreferPlayer(tc).ToList());
                 if (candidates.Count == 1)

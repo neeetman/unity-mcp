@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using System;
 using System.Threading.Tasks;
 using MCPForUnity.Editor.Clients;
@@ -1263,3 +1264,4 @@ namespace MCPForUnity.Editor.Windows.Components.Connection
         }
     }
 }
+#endif

@@ -138,6 +138,52 @@ namespace MCPForUnity.Runtime.Helpers
             }
         }
 
+        // ---------- Physics.defaultMaxAngularSpeed ----------
+        // Absent in 2018.4; present from 2019.x on.
+
+        private static PropertyInfo _physicsDefaultMaxAngularSpeed;
+        private static bool _physicsDefaultMaxAngularSpeedProbed;
+
+        private static PropertyInfo PhysicsDefaultMaxAngularSpeedProp
+        {
+            get
+            {
+                if (!_physicsDefaultMaxAngularSpeedProbed)
+                {
+                    _physicsDefaultMaxAngularSpeedProbed = true;
+                    _physicsDefaultMaxAngularSpeed = typeof(Physics).GetProperty(
+                        "defaultMaxAngularSpeed",
+                        BindingFlags.Public | BindingFlags.Static);
+                }
+                return _physicsDefaultMaxAngularSpeed;
+            }
+        }
+
+        /// <summary>Reads <c>Physics.defaultMaxAngularSpeed</c>, or <c>null</c> if this Unity version lacks it.</summary>
+        public static float? GetPhysicsDefaultMaxAngularSpeed()
+        {
+            var prop = PhysicsDefaultMaxAngularSpeedProp;
+            if (prop == null || !prop.CanRead) return null;
+            try { return (float)prop.GetValue(null); }
+            catch { return null; }
+        }
+
+        /// <summary>Writes <c>Physics.defaultMaxAngularSpeed</c>; <c>false</c> if this Unity version lacks it.</summary>
+        public static bool TrySetPhysicsDefaultMaxAngularSpeed(float value)
+        {
+            var prop = PhysicsDefaultMaxAngularSpeedProp;
+            if (prop == null || !prop.CanWrite) return false;
+            try
+            {
+                prop.SetValue(null, value);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         // ---------- Physics simulation mode (3D) ----------
         // 2022.2+ : UnityEngine.Physics.simulationMode (UnityEngine.SimulationMode enum)
         // <2022.2 : UnityEngine.Physics.autoSimulation (bool — true ⇔ FixedUpdate, false ⇔ Script)

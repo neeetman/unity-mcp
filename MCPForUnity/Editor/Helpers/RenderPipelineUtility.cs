@@ -41,7 +41,7 @@ namespace MCPForUnity.Editor.Helpers
 
         internal static PipelineKind GetActivePipeline()
         {
-            var asset = GraphicsSettings.currentRenderPipeline;
+            var asset = UnityRenderPipelineCompat.CurrentAsset;
             if (asset == null)
             {
                 return PipelineKind.BuiltIn;

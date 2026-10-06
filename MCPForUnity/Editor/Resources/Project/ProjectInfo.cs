@@ -85,7 +85,7 @@ namespace MCPForUnity.Editor.Resources.Project
         {
             try
             {
-                return PackageInfo.FindForAssetPath("Packages/" + packageName) != null;
+                return UnityPackageManagerCompat.FindForAssetPath("Packages/" + packageName) != null;
             }
             catch
             {

@@ -72,7 +72,7 @@ namespace MCPForUnity.Editor.Tools
 
                 if (string.Equals(compile, "request", StringComparison.OrdinalIgnoreCase))
                 {
-                    CompilationPipeline.RequestScriptCompilation();
+                    UnityCompilationCompat.RequestScriptCompilation();
                     compileRequested = true;
                 }
 
@@ -227,7 +227,7 @@ namespace MCPForUnity.Editor.Tools
 
             onStarted = _ =>
             {
-                CompilationPipeline.compilationStarted -= onStarted;
+                UnityCompilationCompat.compilationStarted -= onStarted;
                 EditorApplication.update -= tick;
                 tcs.TrySetResult(true);
             };
@@ -241,12 +241,12 @@ namespace MCPForUnity.Editor.Tools
                     return;
                 }
 
-                CompilationPipeline.compilationStarted -= onStarted;
+                UnityCompilationCompat.compilationStarted -= onStarted;
                 EditorApplication.update -= tick;
                 tcs.TrySetResult(false);
             };
 
-            CompilationPipeline.compilationStarted += onStarted;
+            UnityCompilationCompat.compilationStarted += onStarted;
             EditorApplication.update += tick;
             // Nudge Unity to pump once in case update is throttled.
             try { EditorApplication.QueuePlayerLoopUpdate(); } catch { }

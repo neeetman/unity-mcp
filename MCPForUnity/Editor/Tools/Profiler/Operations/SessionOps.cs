@@ -13,6 +13,18 @@ namespace MCPForUnity.Editor.Tools.Profiler
     {
         private static readonly string[] AreaNames = Enum.GetNames(typeof(ProfilerArea));
 
+        // Profiler.enableAllocationCallstacks does not exist in 2018.4.
+        private static bool AllocationCallstacks
+        {
+#if UNITY_2019_4_OR_NEWER
+            get { return UProfiler.enableAllocationCallstacks; }
+            set { UProfiler.enableAllocationCallstacks = value; }
+#else
+            get { return false; }
+            set { }
+#endif
+        }
+
         internal static object Start(JObject @params)
         {
             var p = new ToolParams(@params);
@@ -32,14 +44,14 @@ namespace MCPForUnity.Editor.Tools.Profiler
             }
 
             if (enableCallstacks)
-                UProfiler.enableAllocationCallstacks = true;
+                AllocationCallstacks = true;
 
             return new SuccessResponse("Profiler started.", new
             {
                 enabled = UProfiler.enabled,
                 recording = UProfiler.enableBinaryLog,
                 log_file = UProfiler.enableBinaryLog ? UProfiler.logFile : null,
-                allocation_callstacks = UProfiler.enableAllocationCallstacks,
+                allocation_callstacks = AllocationCallstacks,
             });
         }
 
@@ -48,7 +60,7 @@ namespace MCPForUnity.Editor.Tools.Profiler
             string previousLogFile = UProfiler.enableBinaryLog ? UProfiler.logFile : null;
 
             UProfiler.enableBinaryLog = false;
-            UProfiler.enableAllocationCallstacks = false;
+            AllocationCallstacks = false;
             UProfiler.enabled = false;
 
             return new SuccessResponse("Profiler stopped.", new
@@ -72,7 +84,7 @@ namespace MCPForUnity.Editor.Tools.Profiler
                 enabled = UProfiler.enabled,
                 recording = UProfiler.enableBinaryLog,
                 log_file = UProfiler.enableBinaryLog ? UProfiler.logFile : null,
-                allocation_callstacks = UProfiler.enableAllocationCallstacks,
+                allocation_callstacks = AllocationCallstacks,
                 areas,
             });
         }

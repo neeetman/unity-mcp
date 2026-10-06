@@ -100,7 +100,9 @@ namespace MCPForUnity.Editor.Tools
                 if (_modeField == null)
                     throw new Exception("Failed to reflect LogEntry.mode");
 
-                _messageField = logEntryType.GetField("message", instanceFlags);
+                // The text field is "message" from 2019.1 on and "condition" in 2018.4.
+                _messageField = logEntryType.GetField("message", instanceFlags)
+                    ?? logEntryType.GetField("condition", instanceFlags);
                 if (_messageField == null)
                     throw new Exception("Failed to reflect LogEntry.message");
 

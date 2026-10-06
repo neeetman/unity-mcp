@@ -41,11 +41,11 @@ namespace MCPForUnity.Editor.Tools.Graphics
             if (skyMat != null)
             {
                 var props = new List<object>();
-                int count = skyMat.shader.GetPropertyCount();
+                int count = UnityShaderCompat.GetPropertyCount(skyMat.shader);
                 for (int i = 0; i < count; i++)
                 {
-                    string propName = skyMat.shader.GetPropertyName(i);
-                    var propType = skyMat.shader.GetPropertyType(i);
+                    string propName = UnityShaderCompat.GetPropertyName(skyMat.shader, i);
+                    var propType = UnityShaderCompat.GetPropertyKind(skyMat.shader, i);
                     object val = ReadMaterialProperty(skyMat, propName, propType);
                     props.Add(new { name = propName, type = propType.ToString(), value = val });
                 }
@@ -410,23 +410,21 @@ namespace MCPForUnity.Editor.Tools.Graphics
             return null;
         }
 
-        private static object ReadMaterialProperty(Material mat, string propName, ShaderPropertyType propType)
+        private static object ReadMaterialProperty(Material mat, string propName, ShaderPropertyKind propType)
         {
             switch (propType)
             {
-                case ShaderPropertyType.Color:
+                case ShaderPropertyKind.Color:
                     return ColorToArray(mat.GetColor(propName));
-                case ShaderPropertyType.Float:
-                case ShaderPropertyType.Range:
+                case ShaderPropertyKind.Float:
+                case ShaderPropertyKind.Range:
                     return mat.GetFloat(propName);
-#if UNITY_2021_1_OR_NEWER
-                case ShaderPropertyType.Int:
+                case ShaderPropertyKind.Int:
                     return mat.GetInt(propName);
-#endif
-                case ShaderPropertyType.Vector:
+                case ShaderPropertyKind.Vector:
                     var v = mat.GetVector(propName);
                     return new[] { v.x, v.y, v.z, v.w };
-                case ShaderPropertyType.Texture:
+                case ShaderPropertyKind.Texture:
                     var tex = mat.GetTexture(propName);
                     return tex != null ? AssetDatabase.GetAssetPath(tex) : null;
                 default:
@@ -436,15 +434,15 @@ namespace MCPForUnity.Editor.Tools.Graphics
 
         private static bool SetMaterialProperty(Material mat, string propName, JToken value)
         {
-            int propIdx = mat.shader.FindPropertyIndex(propName);
+            int propIdx = UnityShaderCompat.FindPropertyIndex(mat.shader, propName);
             if (propIdx < 0) return false;
 
-            var propType = mat.shader.GetPropertyType(propIdx);
+            var propType = UnityShaderCompat.GetPropertyKind(mat.shader, propIdx);
             try
             {
                 switch (propType)
                 {
-                    case ShaderPropertyType.Color:
+                    case ShaderPropertyKind.Color:
                         if (value is JArray colorArr && colorArr.Count >= 3)
                         {
                             mat.SetColor(propName, new Color(
@@ -453,16 +451,14 @@ namespace MCPForUnity.Editor.Tools.Graphics
                             return true;
                         }
                         return false;
-                    case ShaderPropertyType.Float:
-                    case ShaderPropertyType.Range:
+                    case ShaderPropertyKind.Float:
+                    case ShaderPropertyKind.Range:
                         mat.SetFloat(propName, (float)value);
                         return true;
-#if UNITY_2021_1_OR_NEWER
-                    case ShaderPropertyType.Int:
+                    case ShaderPropertyKind.Int:
                         mat.SetInt(propName, (int)value);
                         return true;
-#endif
-                    case ShaderPropertyType.Vector:
+                    case ShaderPropertyKind.Vector:
                         if (value is JArray vecArr && vecArr.Count >= 2)
                         {
                             mat.SetVector(propName, new Vector4(
@@ -472,7 +468,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
                             return true;
                         }
                         return false;
-                    case ShaderPropertyType.Texture:
+                    case ShaderPropertyKind.Texture:
                         if (value.Type == JTokenType.String)
                         {
                             var tex = AssetDatabase.LoadAssetAtPath<Texture>(value.ToString());

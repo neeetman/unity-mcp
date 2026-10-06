@@ -16,7 +16,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
         internal static object GetInfo(JObject @params)
         {
             var pipeline = RenderPipelineUtility.GetActivePipeline();
-            var pipelineAsset = GraphicsSettings.currentRenderPipeline;
+            var pipelineAsset = UnityRenderPipelineCompat.CurrentAsset;
 
             // Quality level info
             int currentQuality = QualitySettings.GetQualityLevel();
@@ -121,7 +121,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
         // Detailed read of pipeline asset settings via public properties + SerializedObject fallback
         internal static object GetSettings(JObject @params)
         {
-            var pipelineAsset = GraphicsSettings.currentRenderPipeline;
+            var pipelineAsset = UnityRenderPipelineCompat.CurrentAsset;
             if (pipelineAsset == null)
                 return new ErrorResponse("No render pipeline asset found (Built-in pipeline has no asset).");
 
@@ -181,7 +181,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             if (settingsToken == null)
                 return new ErrorResponse("'settings' dict is required.");
 
-            var pipelineAsset = GraphicsSettings.currentRenderPipeline;
+            var pipelineAsset = UnityRenderPipelineCompat.CurrentAsset;
             if (pipelineAsset == null)
                 return new ErrorResponse("No render pipeline asset found.");
 

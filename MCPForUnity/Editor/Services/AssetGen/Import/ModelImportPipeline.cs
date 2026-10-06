@@ -149,7 +149,11 @@ namespace MCPForUnity.Editor.Services.AssetGen.Import
         {
             if (!(AssetImporter.GetAtPath(rel) is ModelImporter importer)) return;
             importer.useFileScale = true;
+#if UNITY_2019_4_OR_NEWER
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+#else
+            importer.importMaterials = true;
+#endif
             importer.animationType = ParseAnimationType(job?.AnimationType);
 
             if (AssetGenPrefs.AutoNormalize && job.TargetSize > 0f)

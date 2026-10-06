@@ -1,3 +1,4 @@
+#if MCP_HAS_TEST_FRAMEWORK
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -861,3 +862,4 @@ namespace MCPForUnity.Editor.Services
         }
     }
 }
+#endif

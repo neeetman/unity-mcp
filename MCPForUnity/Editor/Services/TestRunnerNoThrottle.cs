@@ -1,3 +1,4 @@
+#if MCP_HAS_TEST_FRAMEWORK
 // TestRunnerNoThrottle.cs
 // Sets Unity Editor to "No Throttling" mode during test runs.
 // This helps tests that don't trigger compilation run smoothly in the background.
@@ -154,3 +155,4 @@ namespace MCPForUnity.Editor.Services
         }
     }
 }
+#endif

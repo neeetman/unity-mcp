@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -418,3 +419,4 @@ namespace MCPForUnity.Editor.Windows
         Bool
     }
 }
+#endif

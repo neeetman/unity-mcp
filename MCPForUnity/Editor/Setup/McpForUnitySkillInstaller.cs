@@ -64,7 +64,7 @@ namespace MCPForUnity.Editor.Setup
         {
             FlushPendingLogs();
             EditorGUILayout.HelpBox("Sync Unity MCP Skill to the latest on the selected branch and output the changed file list.", MessageType.Info);
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
 
             EditorGUILayout.LabelField("Config", EditorStyles.boldLabel);
             using (new EditorGUI.DisabledScope(_isRunning))
@@ -96,7 +96,7 @@ namespace MCPForUnity.Editor.Setup
                 _installDir = EditorGUILayout.TextField("Install Dir", _installDir);
             }
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.BeginHorizontal();
             using (new EditorGUI.DisabledScope(_isRunning))
             {
@@ -117,7 +117,7 @@ namespace MCPForUnity.Editor.Setup
             }
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.LabelField("Output", EditorStyles.boldLabel);
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             EditorGUILayout.TextArea(_logBuilder.ToString(), GUILayout.ExpandHeight(true));

@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -161,3 +162,4 @@ namespace MCPForUnity.Editor.Windows.Components.Branding
 #endif
     }
 }
+#endif

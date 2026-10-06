@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -874,3 +875,4 @@ namespace MCPForUnity.Editor.Windows.Components.ClientConfig
         }
     }
 }
+#endif

@@ -34,7 +34,7 @@ namespace MCPForUnity.Editor.Services
         public string GetTargetPath()
         {
             // Prefer Package Manager resolved path for the installed package
-            var packageInfo = PackageInfo.FindForAssembly(typeof(PackageDeploymentService).Assembly);
+            var packageInfo = UnityPackageManagerCompat.FindForAssembly(typeof(PackageDeploymentService).Assembly);
             if (packageInfo != null)
             {
                 if (!string.IsNullOrEmpty(packageInfo.resolvedPath) && Directory.Exists(packageInfo.resolvedPath))

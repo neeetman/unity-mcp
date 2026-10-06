@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+#if UNITY_2019_4_OR_NEWER
 using System.IO.Compression;
+#endif
 
 namespace MCPForUnity.Editor.Services.AssetGen.Import
 {
@@ -18,6 +20,13 @@ namespace MCPForUnity.Editor.Services.AssetGen.Import
     /// </summary>
     public static class SafeZipExtractor
     {
+#if !UNITY_2019_4_OR_NEWER
+        // Unity 2018.4 does not reference System.IO.Compression for editor assemblies.
+        public static void ExtractTo(string zipPath, string destDir, ISet<string> allowedExtensions = null)
+        {
+            throw new NotSupportedException("Extracting zip archives requires Unity 2019.4 or newer.");
+        }
+#else
         public static void ExtractTo(string zipPath, string destDir, ISet<string> allowedExtensions = null)
         {
             if (string.IsNullOrEmpty(zipPath)) throw new ArgumentException("zipPath required", nameof(zipPath));
@@ -70,5 +79,6 @@ namespace MCPForUnity.Editor.Services.AssetGen.Import
                 }
             }
         }
+#endif
     }
 }

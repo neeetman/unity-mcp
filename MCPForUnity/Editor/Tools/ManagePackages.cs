@@ -563,6 +563,9 @@ namespace MCPForUnity.Editor.Tools
             if (!packageResult.IsSuccess)
                 return new ErrorResponse(packageResult.ErrorMessage);
 
+#if !UNITY_2019_4_OR_NEWER
+            return new ErrorResponse("embed_package requires Unity 2019.4 or newer.");
+#else
             try
             {
                 var request = Client.Embed(packageResult.Value);
@@ -581,6 +584,7 @@ namespace MCPForUnity.Editor.Tools
             {
                 return new ErrorResponse($"Failed to embed package: {e.Message}");
             }
+#endif
         }
 
         // === resolve_packages ===
@@ -661,11 +665,13 @@ namespace MCPForUnity.Editor.Tools
                 version = addReq.Result.version;
                 name = addReq.Result.name;
             }
+#if UNITY_2019_4_OR_NEWER
             else if (request is EmbedRequest embedReq && embedReq.Result != null)
             {
                 version = embedReq.Result.version;
                 name = embedReq.Result.name;
             }
+#endif
 
             PackageJobManager.CompleteJob(jobId, true, version: version, name: name);
         }

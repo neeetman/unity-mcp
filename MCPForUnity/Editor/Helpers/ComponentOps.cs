@@ -1018,8 +1018,14 @@ namespace MCPForUnity.Editor.Helpers
 
             try
             {
+#if UNITY_2019_4_OR_NEWER
                 var globalId = GlobalObjectId.GetGlobalObjectIdSlow(sprite);
                 return unchecked((long)globalId.targetObjectId);
+#else
+                string guid;
+                long localId;
+                return AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out guid, out localId) ? localId : 0;
+#endif
             }
             catch (Exception ex)
             {

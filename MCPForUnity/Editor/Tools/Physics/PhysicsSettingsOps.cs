@@ -79,7 +79,7 @@ namespace MCPForUnity.Editor.Tools.Physics
                     defaultSolverIterations = UnityEngine.Physics.defaultSolverIterations,
                     defaultSolverVelocityIterations = UnityEngine.Physics.defaultSolverVelocityIterations,
                     bounceThreshold = UnityEngine.Physics.bounceThreshold,
-                    defaultMaxAngularSpeed = UnityEngine.Physics.defaultMaxAngularSpeed,
+                    defaultMaxAngularSpeed = UnityPhysicsCompat.GetPhysicsDefaultMaxAngularSpeed(),
                     queriesHitTriggers = UnityEngine.Physics.queriesHitTriggers,
                     queriesHitBackfaces = UnityEngine.Physics.queriesHitBackfaces,
                     simulationMode = simMode,
@@ -166,8 +166,10 @@ namespace MCPForUnity.Editor.Tools.Physics
                         changed.Add("bounceThreshold");
                         break;
                     case "defaultmaxangularspeed":
-                        UnityEngine.Physics.defaultMaxAngularSpeed = prop.Value.Value<float>();
-                        changed.Add("defaultMaxAngularSpeed");
+                        if (UnityPhysicsCompat.TrySetPhysicsDefaultMaxAngularSpeed(prop.Value.Value<float>()))
+                        {
+                            changed.Add("defaultMaxAngularSpeed");
+                        }
                         break;
                     case "querieshittriggers":
                         UnityEngine.Physics.queriesHitTriggers = prop.Value.Value<bool>();

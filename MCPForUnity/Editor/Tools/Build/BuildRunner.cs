@@ -95,7 +95,9 @@ namespace MCPForUnity.Editor.Tools.Build
                     case "clean_build": opts |= BuildOptions.CleanBuildCache; break;
 #endif
                     case "auto_run": opts |= BuildOptions.AutoRunPlayer; break;
+#if UNITY_2019_4_OR_NEWER
                     case "deep_profiling": opts |= BuildOptions.EnableDeepProfilingSupport; break;
+#endif
                     case "compress_lz4": opts |= BuildOptions.CompressWithLz4; break;
                     case "strict_mode": opts |= BuildOptions.StrictMode; break;
 #if UNITY_2021_1_OR_NEWER

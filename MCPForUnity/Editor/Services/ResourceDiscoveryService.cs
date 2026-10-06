@@ -22,7 +22,7 @@ namespace MCPForUnity.Editor.Services
 
             _cachedResources = new Dictionary<string, ResourceMetadata>();
 
-            var resourceTypes = TypeCache.GetTypesWithAttribute<McpForUnityResourceAttribute>();
+            var resourceTypes = UnityTypeCacheCompat.GetTypesWithAttribute<McpForUnityResourceAttribute>();
             foreach (var type in resourceTypes)
             {
                 McpForUnityResourceAttribute resourceAttr;

@@ -8,6 +8,10 @@ namespace MCPForUnity.Editor.Tools.Profiler
     {
         internal static object GetFrameTiming(JObject @params)
         {
+#if !UNITY_2019_4_OR_NEWER
+            // FrameTimingManager is experimental in 2018.4 and CaptureFrameTimings crashed the headless editor.
+            return new ErrorResponse("Frame timing requires Unity 2019.4 or newer.");
+#else
 #if UNITY_2022_2_OR_NEWER
             if (!FrameTimingManager.IsFeatureEnabled())
             {
@@ -51,6 +55,7 @@ namespace MCPForUnity.Editor.Tools.Profiler
                 width_scale = t.widthScale,
                 sync_interval = t.syncInterval,
             });
+#endif
         }
     }
 }

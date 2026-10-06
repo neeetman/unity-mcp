@@ -1,3 +1,4 @@
+#if UNITY_2019_4_OR_NEWER
 using System;
 using MCPForUnity.Editor.Helpers;
 using System.IO;
@@ -173,3 +174,4 @@ namespace MCPForUnity.Editor.Setup
         }
     }
 }
+#endif

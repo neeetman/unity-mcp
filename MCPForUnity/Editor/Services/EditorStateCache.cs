@@ -284,14 +284,14 @@ namespace MCPForUnity.Editor.Services
                 // [InitializeOnLoad] ctor re-subscribes, so the flag is per-domain.
                 // The timestamps beside it are not per-domain — see the SessionState
                 // note on CompileStartedKey.
-                UnityEditor.Compilation.CompilationPipeline.compilationStarted += _ =>
+                UnityCompilationCompat.compilationStarted += _ =>
                 {
                     _pipelineCompilationRunning = true;
                     SetSessionUnixMs(CompileStartedKey, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
                     SessionState.SetInt(CompileCountKey, SessionState.GetInt(CompileCountKey, 0) + 1);
                     ForceUpdate("compilation_started");
                 };
-                UnityEditor.Compilation.CompilationPipeline.compilationFinished += _ =>
+                UnityCompilationCompat.compilationFinished += _ =>
                 {
                     _pipelineCompilationRunning = false;
                     // Fires before the domain reload, which is what makes the finish

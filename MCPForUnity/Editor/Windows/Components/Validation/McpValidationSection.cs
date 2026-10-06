@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using System;
 using MCPForUnity.Editor.Constants;
 using UnityEditor;
@@ -89,3 +90,4 @@ namespace MCPForUnity.Editor.Windows.Components.Validation
         }
     }
 }
+#endif

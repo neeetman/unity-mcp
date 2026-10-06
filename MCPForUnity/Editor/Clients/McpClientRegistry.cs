@@ -30,7 +30,7 @@ namespace MCPForUnity.Editor.Clients
         {
             var configurators = new List<IMcpClientConfigurator>();
 
-            foreach (var type in TypeCache.GetTypesDerivedFrom<IMcpClientConfigurator>())
+            foreach (var type in UnityTypeCacheCompat.GetTypesDerivedFrom<IMcpClientConfigurator>())
             {
                 if (type.IsAbstract || !type.IsClass || !type.IsPublic)
                     continue;

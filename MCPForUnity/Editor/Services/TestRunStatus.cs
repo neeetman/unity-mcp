@@ -1,3 +1,4 @@
+#if MCP_HAS_TEST_FRAMEWORK
 using System;
 using UnityEditor.TestTools.TestRunner.Api;
 
@@ -58,5 +59,4 @@ namespace MCPForUnity.Editor.Services
         }
     }
 }
-
-
+#endif

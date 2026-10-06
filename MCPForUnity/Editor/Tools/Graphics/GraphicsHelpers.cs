@@ -83,7 +83,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             if (string.IsNullOrEmpty(effectName) || VolumeComponentType == null)
                 return null;
 
-            var derivedTypes = TypeCache.GetTypesDerivedFrom(VolumeComponentType);
+            var derivedTypes = UnityTypeCacheCompat.GetTypesDerivedFrom(VolumeComponentType);
             foreach (var t in derivedTypes)
             {
                 if (t.IsAbstract) continue;
@@ -97,7 +97,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
         {
             if (VolumeComponentType == null)
                 return new List<Type>();
-            var derivedTypes = TypeCache.GetTypesDerivedFrom(VolumeComponentType);
+            var derivedTypes = UnityTypeCacheCompat.GetTypesDerivedFrom(VolumeComponentType);
             return derivedTypes
                 .Where(t => !t.IsAbstract && !t.IsGenericType)
                 .OrderBy(t => t.Name)

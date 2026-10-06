@@ -1,3 +1,4 @@
+#if MCP_HAS_TEST_FRAMEWORK
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEditor.TestTools.TestRunner.Api;
@@ -50,3 +51,4 @@ namespace MCPForUnity.Editor.Services
         Task<TestRunResult> RunTestsAsync(TestMode mode, TestFilterOptions filterOptions = null);
     }
 }
+#endif

@@ -186,7 +186,11 @@ namespace MCPForUnity.Editor.Tools
                 if (Enum.TryParse<Tool>(toolName, true, out targetTool)) // Case-insensitive parse
                 {
                     // Check if it's a valid built-in tool
+                    #if UNITY_2019_4_OR_NEWER
                     if (targetTool != Tool.None && targetTool <= Tool.Custom) // Tool.Custom is the last standard tool
+#else
+                    if (targetTool != Tool.None && targetTool <= Tool.Transform) // Tool.Custom does not exist before 2019.x
+#endif
                     {
                         UnityEditor.Tools.current = targetTool;
                         return new SuccessResponse($"Set active tool to '{targetTool}'.");

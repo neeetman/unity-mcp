@@ -50,7 +50,7 @@ namespace MCPForUnity.Editor.Resources.MenuItems
         {
             try
             {
-                var methods = TypeCache.GetMethodsWithAttribute<MenuItem>();
+                var methods = UnityTypeCacheCompat.GetMethodsWithAttribute<MenuItem>();
                 _cached = methods
                     .SelectMany(m => m
                         .GetCustomAttributes(typeof(MenuItem), false)

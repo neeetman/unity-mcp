@@ -108,7 +108,7 @@ namespace MCPForUnity.Editor.Helpers
             try
             {
                 // Try Package Manager first (registry and local installs)
-                var packageInfo = PackageInfo.FindForAssembly(typeof(AssetPathUtility).Assembly);
+                var packageInfo = UnityPackageManagerCompat.FindForAssembly(typeof(AssetPathUtility).Assembly);
                 if (packageInfo != null && !string.IsNullOrEmpty(packageInfo.assetPath))
                 {
                     return packageInfo.assetPath;
@@ -167,7 +167,7 @@ namespace MCPForUnity.Editor.Helpers
                     // Package Manager install - must use PackageInfo.resolvedPath
                     // Virtual paths like "Packages/..." don't work with File.Exists()
                     // Registry packages live in Library/PackageCache/package@version/
-                    var packageInfo = PackageInfo.FindForAssembly(typeof(AssetPathUtility).Assembly);
+                    var packageInfo = UnityPackageManagerCompat.FindForAssembly(typeof(AssetPathUtility).Assembly);
                     if (packageInfo != null && !string.IsNullOrEmpty(packageInfo.resolvedPath))
                     {
                         packageJsonPath = Path.Combine(packageInfo.resolvedPath, "package.json");

@@ -1,3 +1,4 @@
+#if MCP_HAS_TEST_FRAMEWORK
 using System;
 using MCPForUnity.Editor.Helpers;
 using MCPForUnity.Editor.Services;
@@ -34,3 +35,4 @@ namespace MCPForUnity.Editor.Tools
         }
     }
 }
+#endif

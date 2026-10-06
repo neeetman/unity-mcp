@@ -5,8 +5,10 @@ using MCPForUnity.Editor.Helpers;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
+#if UNITY_2020_2_OR_NEWER
 using Unity.Profiling;
 using Unity.Profiling.LowLevel.Unsafe;
+#endif
 using UnityEngine.Profiling;
 using UProfiler = UnityEngine.Profiling.Profiler;
 

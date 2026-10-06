@@ -15,13 +15,18 @@ namespace MCPForUnity.Runtime.Helpers
     ///   • <see cref="UnityAssembliesCompat"/>  — AppDomain.GetAssemblies →
     ///                                            UnityEngine.Assemblies.CurrentAssemblies (Unity 6.8 CoreCLR)
     ///
-    /// Editor-side shims (Editor/Helpers, they need UnityEditor) that let the package compile on 2019.4:
+    /// Editor-side shims (Editor/Helpers, they need UnityEditor) that let the package compile on 2018.4 / 2019.4:
     ///   • UnityPlayerSettingsCompat      — NamedBuildTarget PlayerSettings overloads (2021.2) vs BuildTargetGroup
     ///   • UnityPrefabStageCompat         — PrefabStage.assetPath / mode / OpenPrefab (2020.1; Experimental namespace until 2021.2)
-    ///   • UnityPackageManagerCompat      — PackageInfo.GetAllRegisteredPackages, Client.Resolve (2021.1)
+    ///   • UnityPackageManagerCompat      — PackageInfo.GetAllRegisteredPackages, Client.Resolve (2021.1); PackageInfo.FindForAssembly / FindForAssetPath (2019.x)
     ///   • UnityWebRequestCompat          — UnityWebRequest.result (2020.2) vs isNetworkError / isHttpError
     ///   • UIElementsCompat               — DropdownField / HelpBox for editors older than 2021.1
-    /// See docs/unity-2019.4.md for the full list of what 2019.4 cannot do.
+    ///   • UnityTypeCacheCompat           — TypeCache (2019.2) via an assembly scan
+    ///   • UnityShaderCompat              — Shader.GetPropertyCount/Name/Type, FindPropertyIndex (2019.1) via ShaderUtil
+    ///   • UnityCompilationCompat         — CompilationPipeline.compilationStarted/Finished, RequestScriptCompilation (2019.3)
+    ///   • UnityRenderPipelineCompat      — GraphicsSettings.currentRenderPipeline (2019.3)
+    /// Gates for APIs added in 2019.x use UNITY_2019_4_OR_NEWER (the oldest 2019 release verified), not the exact release.
+    /// See docs/unity-2018.4-2019.4.md for the full list of what 2018.4 / 2019.4 cannot do.
     ///
     /// When to add a new shim:
     ///   1. The API is marked [Obsolete] AND the call site can't simply be deleted, OR

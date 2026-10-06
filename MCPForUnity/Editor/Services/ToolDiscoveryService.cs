@@ -35,7 +35,7 @@ namespace MCPForUnity.Editor.Services
             //
             // Ordered because a duplicate tool name overwrites the previous registration below,
             // so registration order decides which one wins, and TypeCache documents no order.
-            foreach (var type in InRegistrationOrder(TypeCache.GetTypesWithAttribute<McpForUnityToolAttribute>()))
+            foreach (var type in InRegistrationOrder(UnityTypeCacheCompat.GetTypesWithAttribute<McpForUnityToolAttribute>()))
             {
                 McpForUnityToolAttribute toolAttr;
                 try

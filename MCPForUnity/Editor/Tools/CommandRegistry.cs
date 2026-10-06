@@ -86,7 +86,7 @@ namespace MCPForUnity.Editor.Tools
                 // replaces was stable within a build, so without sorting a name collision
                 // could resolve differently between domain reloads.
                 int toolCount = 0;
-                foreach (var type in TypeCache.GetTypesWithAttribute<McpForUnityToolAttribute>()
+                foreach (var type in UnityTypeCacheCompat.GetTypesWithAttribute<McpForUnityToolAttribute>()
                              .OrderBy(t => t.FullName, StringComparer.Ordinal))
                 {
                     if (RegisterCommandType(type, isResource: false))
@@ -94,7 +94,7 @@ namespace MCPForUnity.Editor.Tools
                 }
 
                 int resourceCount = 0;
-                foreach (var type in TypeCache.GetTypesWithAttribute<McpForUnityResourceAttribute>()
+                foreach (var type in UnityTypeCacheCompat.GetTypesWithAttribute<McpForUnityResourceAttribute>()
                              .OrderBy(t => t.FullName, StringComparer.Ordinal))
                 {
                     if (RegisterCommandType(type, isResource: true))

@@ -1,3 +1,4 @@
+#if UNITY_2019_1_OR_NEWER
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -356,3 +357,4 @@ namespace MCPForUnity.Editor.Windows.Components.AssetGen
         }
     }
 }
+#endif

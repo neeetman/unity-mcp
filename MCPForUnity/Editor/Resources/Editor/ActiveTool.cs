@@ -17,7 +17,11 @@ namespace MCPForUnity.Editor.Resources.Editor
             {
                 Tool currentTool = UnityEditor.Tools.current;
                 string toolName = currentTool.ToString();
+                #if UNITY_2019_4_OR_NEWER
                 bool customToolActive = UnityEditor.Tools.current == Tool.Custom;
+#else
+                bool customToolActive = false; // Tool.Custom does not exist before 2019.x
+#endif
                 string activeToolName = customToolActive ? EditorTools.GetActiveToolName() : toolName;
 
                 var toolInfo = new
@@ -54,10 +58,12 @@ namespace MCPForUnity.Editor.Resources.Editor
     {
         public static string GetActiveToolName()
         {
+#if UNITY_2019_4_OR_NEWER
             if (UnityEditor.Tools.current == Tool.Custom)
             {
                 return "Unknown Custom Tool";
             }
+#endif
             return UnityEditor.Tools.current.ToString();
         }
     }

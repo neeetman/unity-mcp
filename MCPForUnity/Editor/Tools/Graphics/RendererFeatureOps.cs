@@ -406,7 +406,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             if (_universalRenderPipelineAssetType == null || _scriptableRendererDataType == null)
                 return null;
 
-            var pipelineAsset = GraphicsSettings.currentRenderPipeline;
+            var pipelineAsset = UnityRenderPipelineCompat.CurrentAsset;
             if (pipelineAsset == null || !_universalRenderPipelineAssetType.IsInstanceOfType(pipelineAsset))
                 return null;
 
@@ -451,7 +451,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             EnsureTypes();
             if (_scriptableRendererFeatureType == null) return null;
 
-            var derivedTypes = TypeCache.GetTypesDerivedFrom(_scriptableRendererFeatureType);
+            var derivedTypes = UnityTypeCacheCompat.GetTypesDerivedFrom(_scriptableRendererFeatureType);
             foreach (var t in derivedTypes)
             {
                 if (t.IsAbstract) continue;
@@ -475,7 +475,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             EnsureTypes();
             if (_scriptableRendererFeatureType == null) return new List<Type>();
 
-            return TypeCache.GetTypesDerivedFrom(_scriptableRendererFeatureType)
+            return UnityTypeCacheCompat.GetTypesDerivedFrom(_scriptableRendererFeatureType)
                 .Where(t => !t.IsAbstract && !t.IsGenericType)
                 .OrderBy(t => t.Name)
                 .ToList();

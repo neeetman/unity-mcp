@@ -1,3 +1,4 @@
+using MCPForUnity.Editor.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -132,7 +133,7 @@ namespace MCPForUnity.Editor.Tools.Vfx
         private static string FindTemplate(string templateName)
         {
             // Get the actual filesystem path for the VFX Graph package using PackageManager API
-            var packageInfo = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/com.unity.visualeffectgraph");
+            var packageInfo = UnityPackageManagerCompat.FindForAssetPath("Packages/com.unity.visualeffectgraph");
 
             var searchPaths = new List<string>();
 
@@ -206,7 +207,7 @@ namespace MCPForUnity.Editor.Tools.Vfx
                 }
                 if (!string.IsNullOrEmpty(assetPath) && assetPath.StartsWith("Packages/"))
                 {
-                    var info = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(assetPath);
+                    var info = UnityPackageManagerCompat.FindForAssetPath(assetPath);
                     if (info != null)
                     {
                         string relPath = assetPath.Substring(("Packages/" + info.name + "/").Length);
@@ -311,7 +312,7 @@ namespace MCPForUnity.Editor.Tools.Vfx
             var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             // Get the actual filesystem path for the VFX Graph package using PackageManager API
-            var packageInfo = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/com.unity.visualeffectgraph");
+            var packageInfo = UnityPackageManagerCompat.FindForAssetPath("Packages/com.unity.visualeffectgraph");
 
             var searchPaths = new List<string>();
 
@@ -488,7 +489,7 @@ namespace MCPForUnity.Editor.Tools.Vfx
             // installed, so reaching this branch already implies presence. Keep a runtime
             // double-check for the rare window during install/uninstall where the compile
             // gate and the package state can briefly disagree.
-            var info = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/com.unity.visualeffectgraph");
+            var info = UnityPackageManagerCompat.FindForAssetPath("Packages/com.unity.visualeffectgraph");
             if (info == null)
             {
                 return "VFX Graph package (com.unity.visualeffectgraph) not installed";
@@ -512,7 +513,7 @@ namespace MCPForUnity.Editor.Tools.Vfx
                 return "Assets/" + normalized.Substring(assetsRoot.Length + 1);
             }
 
-            var packageInfo = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/com.unity.visualeffectgraph");
+            var packageInfo = UnityPackageManagerCompat.FindForAssetPath("Packages/com.unity.visualeffectgraph");
             if (packageInfo != null)
             {
                 string packageRoot = packageInfo.resolvedPath.Replace("\\", "/");

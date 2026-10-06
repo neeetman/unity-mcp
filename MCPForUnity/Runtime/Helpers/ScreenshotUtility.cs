@@ -644,7 +644,12 @@ namespace MCPForUnity.Runtime.Helpers
             // project default. In a Linear-colorspace project a Default (sRGB) RT applies an
             // sRGB encode on store while the blit samples a linear-flagged capture without a
             // matching decode, which washes the image out (see issue #1328).
+#if UNITY_2019_1_OR_NEWER
             bool srcIsSrgb = GraphicsFormatUtility.IsSRGBFormat(source.graphicsFormat);
+#else
+            // Texture.graphicsFormat does not exist before 2019.1; assume the project default.
+            bool srcIsSrgb = true;
+#endif
             RenderTextureReadWrite readWrite = srcIsSrgb
                 ? RenderTextureReadWrite.sRGB
                 : RenderTextureReadWrite.Linear;

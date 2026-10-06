@@ -289,7 +289,7 @@ namespace MCPForUnity.Editor.Services
         {
             try
             {
-                var packageInfo = PackageInfo.FindForAssembly(typeof(PackageUpdateService).Assembly);
+                var packageInfo = UnityPackageManagerCompat.FindForAssembly(typeof(PackageUpdateService).Assembly);
                 string packageId = packageInfo?.packageId ?? string.Empty;
 
                 if (packageId.IndexOf("#beta", StringComparison.OrdinalIgnoreCase) >= 0)

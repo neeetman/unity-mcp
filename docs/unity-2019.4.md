@@ -46,3 +46,13 @@ Unity.exe -batchmode -quit -projectPath <proj> -logFile compile.log   # and grep
 ```
 
 `tools/compile-check.sh` (Roslyn at C# 9) keeps guarding the 2021.3+ side.
+
+## Troubleshooting: Unity stops recompiling scripts after adding the package
+
+**Symptom:** with the package in `Packages/manifest.json`, Unity 2019.4 (GUI and `-batchmode`) no longer rebuilds `Assembly-CSharp` and friends. `Library/ScriptAssemblies/*.dll` keeps its old timestamp, the log shows `Recompiling all scripts` followed by no `- Starting compile ...` lines (`CompileScripts: 0ms`), and the Console is empty. The MCP assemblies never appear and `Window → MCP for Unity` is missing.
+
+**Cause:** the package depends on `com.unity.nuget.newtonsoft-json`, which ships `Newtonsoft.Json.dll`. If the project already has its own copy (typically `Assets/Plugins/Newtonsoft.Json.dll`), Unity 2019.4 sees two precompiled assemblies with the same name and silently skips script compilation altogether, with no error. Reproduced on 2019.4.30f1 in an empty project: adding any `Assets/Plugins/Newtonsoft.Json.dll` next to the package stops compilation; removing it restores it. It is not related to project size.
+
+**Fix:** keep only one copy. Delete the project's `Assets/Plugins/Newtonsoft.Json.dll` (and its `.meta`) and let the package provide it. Check the version first: the package's is Json.NET 13.0.x (assembly version 13.0.0.0), so a project copy of 13.0.x is interchangeable, and other assemblies in the project keep resolving it by name. Then restart the editor (or use *Assets → Reimport* on the package) so Unity rebuilds.
+
+The same applies to any other plugin the package pulls in under a name your project already provides as a precompiled DLL; `package.json` only declares `com.unity.nuget.newtonsoft-json` and `com.unity.test-framework`.

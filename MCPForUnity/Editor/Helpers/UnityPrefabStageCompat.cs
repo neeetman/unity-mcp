@@ -36,7 +36,7 @@ namespace MCPForUnity.Editor.Helpers
 
         public static PrefabStage OpenPrefab(string assetPath)
         {
-#if UNITY_2020_1_OR_NEWER
+#if UNITY_2021_3_OR_NEWER
             return PrefabStageUtility.OpenPrefab(assetPath);
 #else
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
